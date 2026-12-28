@@ -2324,11 +2324,17 @@ class VoiceMessageBubble extends StatefulWidget {
   final String? audioPath;
   final List<double>? amplitudes;
   final bool isSentByMe;
+
+  /// Color of the duration text. When null, it is white for sent messages and
+  /// black for received ones.
+  final Color? durationColor;
+
   const VoiceMessageBubble({
     super.key,
     required this.audioPath,
     required this.amplitudes,
     required this.isSentByMe,
+    this.durationColor,
   });
 
   @override
@@ -2476,7 +2482,9 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
             _fmt(_position > Duration.zero ? _position : _duration),
             style: TextStyle(
               fontSize: 12,
-              color: widget.isSentByMe ? Colors.white : Colors.black,
+              color:
+                  widget.durationColor ??
+                  (widget.isSentByMe ? Colors.white : Colors.black),
             ),
           ),
         ],
