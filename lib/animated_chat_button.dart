@@ -2342,6 +2342,10 @@ class VoiceMessageBubble extends StatefulWidget {
 }
 
 class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
+  /// The player of the voice message started last, shared by all bubbles so
+  /// only one plays at a time.
+  static AudioPlayer? _activePlayer;
+
   late final AudioPlayer _player;
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
@@ -2363,6 +2367,8 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
     });
     _player.playerStateStream.listen((state) async {
       if (!mounted) return;
+      // Redraws the play/pause icon when another bubble pauses this one.
+      setState(() {});
       if (state.processingState == ProcessingState.completed) {
         await _player.pause();
         await _player.seek(Duration.zero);
@@ -2397,6 +2403,7 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
 
   @override
   void dispose() {
+    if (_activePlayer == _player) _activePlayer = null;
     _player.dispose();
     super.dispose();
   }
@@ -2439,6 +2446,11 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
                     if (_player.playing) {
                       await _player.pause();
                     } else {
+                      final previous = _activePlayer;
+                      _activePlayer = _player;
+                      if (previous != _player) await previous?.pause();
+                      // Skipped if another bubble was tapped in the meantime.
+                      if (_activePlayer != _player) return;
                       await _player.play();
                     }
                     if (mounted) setState(() {});
