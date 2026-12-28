@@ -121,6 +121,18 @@ class AnimatedChatRecordButton extends StatefulWidget {
   final VoidCallback? onPressCamera;
   final VoidCallback? onPressGallery;
   final VoidCallback? onPressFile;
+
+  /// Icon shown in the text field that calls [onPressFile].
+  /// Pass null (the default) to remove it.
+  final Widget? attachmentIcon;
+
+  /// Icon shown in the text field that calls [onPressCamera].
+  /// Pass null (the default) to remove it.
+  final Widget? cameraIcon;
+
+  /// Icon shown in the text field that calls [onPressGallery].
+  /// Pass null (the default) to remove it.
+  final Widget? galleryIcon;
   final List<File>? attachedImages;
   final List<File>? attachedFiles;
   final void Function(File file)? onRemoveAttachment;
@@ -166,6 +178,9 @@ class AnimatedChatRecordButton extends StatefulWidget {
     this.onPressCamera,
     this.onPressGallery,
     this.onPressFile,
+    this.attachmentIcon,
+    this.cameraIcon,
+    this.galleryIcon,
     this.attachedImages,
     this.attachedFiles,
     this.onRemoveAttachment,
@@ -600,6 +615,12 @@ class _TextField extends StatelessWidget {
                 isRecording: state.isMoving,
                 recordingSeconds: secs,
                 autoFocus: widget.autoFocus,
+                attachmentIcon: widget.attachmentIcon,
+                cameraIcon: widget.cameraIcon,
+                galleryIcon: widget.galleryIcon,
+                onPressFile: widget.onPressFile,
+                onPressCamera: widget.onPressCamera,
+                onPressGallery: widget.onPressGallery,
               );
             },
           ),
@@ -617,6 +638,12 @@ class _ChatTextField extends StatelessWidget {
   final bool isRecording;
   final int recordingSeconds;
   final bool autoFocus;
+  final Widget? attachmentIcon;
+  final Widget? cameraIcon;
+  final Widget? galleryIcon;
+  final VoidCallback? onPressFile;
+  final VoidCallback? onPressCamera;
+  final VoidCallback? onPressGallery;
 
   const _ChatTextField({
     this.controller,
@@ -625,6 +652,12 @@ class _ChatTextField extends StatelessWidget {
     required this.isRecording,
     required this.recordingSeconds,
     required this.autoFocus,
+    this.attachmentIcon,
+    this.cameraIcon,
+    this.galleryIcon,
+    this.onPressFile,
+    this.onPressCamera,
+    this.onPressGallery,
   });
 
   String _formatTime(int totalSeconds) {
@@ -684,6 +717,37 @@ class _ChatTextField extends StatelessWidget {
                 ),
               )
             : null,
+        suffixIcon: isRecording ? null : _fieldIcons(),
+        // Keeps the field from growing to the default 48px icon height.
+        suffixIconConstraints: const BoxConstraints(),
+      ),
+    );
+  }
+
+  /// Returns null when every icon is null, so the field reserves no space.
+  Widget? _fieldIcons() {
+    final icons = [
+      if (attachmentIcon != null) _fieldIcon(attachmentIcon!, onPressFile),
+      if (cameraIcon != null) _fieldIcon(cameraIcon!, onPressCamera),
+      if (galleryIcon != null) _fieldIcon(galleryIcon!, onPressGallery),
+    ];
+    if (icons.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Row(mainAxisSize: MainAxisSize.min, children: icons),
+    );
+  }
+
+  Widget _fieldIcon(Widget icon, VoidCallback? onPressed) {
+    return IconButton(
+      icon: icon,
+      onPressed: onPressed,
+      iconSize: 22,
+      color: Colors.grey,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
   }
