@@ -2474,7 +2474,10 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
           const SizedBox(width: 6),
           Text(
             _fmt(_position > Duration.zero ? _position : _duration),
-            style: TextStyle(fontSize: 12, color: active),
+            style: TextStyle(
+              fontSize: 12,
+              color: widget.isSentByMe ? Colors.white : Colors.black,
+            ),
           ),
         ],
       ),
